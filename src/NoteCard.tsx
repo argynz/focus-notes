@@ -10,9 +10,10 @@ const STATUS_COLOR: Record<NoteStatus, string> = {
 interface Props {
   note: Note
   onStatusChange: (id: string, status: NoteStatus) => void
+  onFocus: (id: string) => void
 }
 
-export default function NoteCard({ note, onStatusChange }: Props) {
+export default function NoteCard({ note, onStatusChange, onFocus }: Props) {
   const currentIdx = STATUS_ORDER.indexOf(note.status)
   const nextStatus = STATUS_ORDER[(currentIdx + 1) % STATUS_ORDER.length]
 
@@ -35,6 +36,21 @@ export default function NoteCard({ note, onStatusChange }: Props) {
           style={{ fontSize: 12, padding: '2px 10px', borderRadius: 4, border: '1px solid #d1d5db', cursor: 'pointer', background: '#f9fafb' }}
         >
           → {nextStatus}
+        </button>
+        <button
+          aria-label={note.isFocus ? 'Remove focus' : 'Set as focus'}
+          onClick={() => onFocus(note.id)}
+          style={{
+            fontSize: 12,
+            padding: '2px 10px',
+            borderRadius: 4,
+            border: note.isFocus ? '1px solid #f59e0b' : '1px solid #d1d5db',
+            cursor: 'pointer',
+            background: note.isFocus ? '#fef3c7' : '#f9fafb',
+            marginLeft: 'auto',
+          }}
+        >
+          {note.isFocus ? '★ Focused' : '☆ Focus'}
         </button>
       </div>
     </li>
