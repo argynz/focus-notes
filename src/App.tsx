@@ -1,13 +1,26 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Note, NoteStatus } from './types'
 import NoteForm from './NoteForm'
 import NoteList from './NoteList'
 import FilterBar from './FilterBar'
 
+const STORAGE_KEY = 'focus-notes'
+
 type Filter = 'all' | NoteStatus
 
 export default function App() {
-  const [notes, setNotes] = useState<Note[]>([])
+  const [notes, setNotes] = useState<Note[]>(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      return raw ? (JSON.parse(raw) as Note[]) : []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes))
+  }, [notes])
   const [filter, setFilter] = useState<Filter>('all')
 
   const addNote = (note: Note) => setNotes(prev => [note, ...prev])
