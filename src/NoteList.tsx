@@ -1,23 +1,21 @@
-import type { Note } from './types'
+import type { Note, NoteStatus } from './types'
+import NoteCard from './NoteCard'
 
 interface Props {
   notes: Note[]
-  setNotes: React.Dispatch<React.SetStateAction<Note[]>>
+  onStatusChange: (id: string, status: NoteStatus) => void
+  onFocus: (id: string) => void
 }
 
-export default function NoteList({ notes }: Props) {
+export default function NoteList({ notes, onStatusChange, onFocus }: Props) {
   if (notes.length === 0) {
-    return <p style={{ color: '#888' }}>No notes yet. Add one above.</p>
+    return <p style={{ color: '#888' }}>No notes here. Add one or change the filter.</p>
   }
 
   return (
     <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 12 }}>
       {notes.map(note => (
-        <li key={note.id} style={{ background: '#fff', borderRadius: 8, padding: 16, boxShadow: '0 1px 4px rgba(0,0,0,.08)' }}>
-          <strong>{note.title}</strong>
-          <p style={{ marginTop: 4, color: '#555' }}>{note.body}</p>
-          <span style={{ fontSize: 12, color: '#888', marginTop: 8, display: 'block' }}>{note.status}</span>
-        </li>
+        <NoteCard key={note.id} note={note} onStatusChange={onStatusChange} onFocus={onFocus} />
       ))}
     </ul>
   )

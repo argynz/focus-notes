@@ -1,18 +1,31 @@
 import { useState } from 'react'
-import type { Note } from './types'
+import type { Note, NoteStatus } from './types'
 import NoteForm from './NoteForm'
 import NoteList from './NoteList'
+import FilterBar from './FilterBar'
+
+type Filter = 'all' | NoteStatus
 
 export default function App() {
   const [notes, setNotes] = useState<Note[]>([])
+  const [filter, setFilter] = useState<Filter>('all')
 
   const addNote = (note: Note) => setNotes(prev => [note, ...prev])
+
+  const changeStatus = (id: string, status: NoteStatus) =>
+    setNotes(prev => prev.map(n => n.id === id ? { ...n, status } : n))
+
+  const setFocus = (id: string) =>
+    setNotes(prev => prev.map(n => ({ ...n, isFocus: n.id === id ? !n.isFocus : false })))
+
+  const visible = filter === 'all' ? notes : notes.filter(n => n.status === filter)
 
   return (
     <div style={{ maxWidth: 640, margin: '0 auto' }}>
       <h1 style={{ marginBottom: 24 }}>Focus Notes</h1>
       <NoteForm onAdd={addNote} />
-      <NoteList notes={notes} setNotes={setNotes} />
+      <FilterBar active={filter} onChange={setFilter} />
+      <NoteList notes={visible} onStatusChange={changeStatus} onFocus={setFocus} />
     </div>
   )
 }
